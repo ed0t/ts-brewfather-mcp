@@ -1,0 +1,35 @@
+{
+  "name": "ts-brewfather-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "start": "tsx src/node.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "stdio": "tsx src/stdio.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start:built": "node dist/node.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261209.1",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.173.1"
+  },
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "ts-brewfather-mcp": "dist/stdio.js"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ts-brewfather-mcp",
+  "main": "src/worker.ts",
+  "compatibility_date": "2025-06-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true
+  // Secrets (set with `wrangler secret put`, never committed):
+  //   BREWFATHER_API_USER_ID, BREWFATHER_API_KEY, MCP_AUTH_TOKEN
+}

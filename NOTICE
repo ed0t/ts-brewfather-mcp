@@ -1,0 +1,3 @@
+ts-brewfather-mcp
+This project is a TypeScript port of brewfather-mcp (https://github.com/ed0t/brewfather-mcp),
+licensed under the Apache License, Version 2.0. Tool names, descriptions and behaviour are derived from that work.
