@@ -10,13 +10,13 @@ One portable core, three ways to run it:
 |---|---|---|---|
 | stdio | `src/stdio.ts` | none (local process) | Claude Desktop / Claude Code on your machine |
 | Node HTTP | `src/node.ts` | bearer token | self-hosting on a VPS, Docker, Railway, Fly... |
-| Cloudflare Workers | `src/worker.ts` | bearer token | free-tier serverless, no servers to run |
+| Cloudflare Workers | `src/worker.ts` | bearer token **or** OAuth 2.1 | free-tier serverless; works as a claude.ai custom connector |
 
 ```
 src/core/      plain TypeScript on fetch / Request / Response / crypto. No Node or Cloudflare APIs.
   brewfather.ts  API client      tools.ts  MCP tools + prompt      recipes.ts  enums + create_recipe
   handler.ts     auth + streamable-HTTP MCP handler (stateless)
-src/stdio.ts, src/node.ts, src/worker.ts   thin adapters
+src/stdio.ts, src/node.ts, src/worker.ts   thin adapters (worker.ts adds the OAuth layer)
 ```
 
 ## Tools
@@ -36,7 +36,7 @@ Differences from the original Python version: detail tools return the raw API JS
 |---|---|---|
 | `BREWFATHER_API_USER_ID` | all | Brewfather API user ID |
 | `BREWFATHER_API_KEY` | all | Brewfather API key (needs `recipes.write` to update recipes) |
-| `MCP_AUTH_TOKEN` | HTTP modes | Clients must send `Authorization: Bearer <token>` |
+| `MCP_AUTH_TOKEN` | HTTP modes | Clients must send `Authorization: Bearer <token>`; on the Worker it is also the password on the OAuth login page |
 
 Generate a token with `openssl rand -hex 32`. Never commit these; `.dev.vars` and `.env` are git-ignored.
 
@@ -65,18 +65,28 @@ BREWFATHER_API_USER_ID=... BREWFATHER_API_KEY=... MCP_AUTH_TOKEN=... npm start  
 
 ## Run: Cloudflare Workers
 
-Stateless, so no Durable Objects or KV; fits the free tier (each tool call is one API subrequest, `inventory_summary` is four).
+Each tool call is one Brewfather API subrequest (`inventory_summary` is four). The Worker keeps OAuth state (registered clients, grants, tokens) in one KV namespace, `OAUTH_KV`; `wrangler deploy` creates and binds it automatically on first deploy (no id to paste).
 
 ```bash
 npm install
 npx wrangler login
-openssl rand -hex 32                              # your MCP token; keep a copy
+openssl rand -hex 32                              # your MCP_AUTH_TOKEN; keep a copy
 npx wrangler secret put BREWFATHER_API_USER_ID
 npx wrangler secret put BREWFATHER_API_KEY
 npx wrangler secret put MCP_AUTH_TOKEN
 npx wrangler deploy
 ```
-The endpoint is `https://ts-brewfather-mcp.<your-subdomain>.workers.dev/mcp`. Local dev: copy `.dev.vars.example` to `.dev.vars`, then `npm run dev`.
+The endpoint is `https://ts-brewfather-mcp.<your-subdomain>.workers.dev/mcp`. Redeploying after pulling updates is just `git pull && npm install && npx wrangler deploy`; secrets stay as they are.
+If the automatic KV provisioning is unavailable in your wrangler version, run `npx wrangler kv namespace create OAUTH_KV` and put the printed id in `wrangler.jsonc` as `"kv_namespaces": [{ "binding": "OAUTH_KV", "id": "<id>" }]`.
+
+Local dev: copy `.dev.vars.example` to `.dev.vars`, then `npm run dev`.
+
+### Authentication on the Worker
+
+`/mcp` accepts two kinds of credential:
+
+- the static `MCP_AUTH_TOKEN` as `Authorization: Bearer ...` (Claude Code, `mcp-remote`, scripts);
+- an OAuth 2.1 access token (authorization code + PKCE, dynamic client registration), which is what the claude.ai connector uses. The consent page at `/authorize` asks for a password, which is your `MCP_AUTH_TOKEN`, so there is no extra secret. Only someone who knows it can authorize a client.
 
 ## Connect to Claude (HTTP modes)
 
@@ -89,8 +99,14 @@ Claude Desktop via the `mcp-remote` bridge:
   "args": ["-y", "mcp-remote", "https://<host>/mcp", "--header", "Authorization: Bearer ${TOKEN}"],
   "env": { "TOKEN": "<MCP_AUTH_TOKEN>" } } } }
 ```
-The claude.ai web/mobile custom-connector UI only supports OAuth or no auth, so a static bearer token can't be used there.
-For that you'd need an OAuth layer (e.g. `@cloudflare/workers-oauth-provider`) or Cloudflare Access in front.
+### claude.ai web and mobile (custom connector)
+
+1. Deploy the Worker as above.
+2. In claude.ai: Settings, Connectors, Add custom connector. Name it `Brewfather`, URL `https://ts-brewfather-mcp.<your-subdomain>.workers.dev/mcp`. Leave the OAuth client ID/secret fields (under Advanced settings) empty; Claude registers itself.
+3. Click Connect. A page from your Worker opens; enter your `MCP_AUTH_TOKEN` as the password and press Allow.
+4. Enable the connector in a chat (the `+` menu, Connectors). It syncs to the phone app once added on the web.
+
+To revoke access, rotate `MCP_AUTH_TOKEN` (`npx wrangler secret put MCP_AUTH_TOKEN`; this also changes the static bearer token and the login password) and remove the connector in claude.ai; existing OAuth grants can be wiped by deleting the `OAUTH_KV` namespace contents.
 
 ## Credits
 

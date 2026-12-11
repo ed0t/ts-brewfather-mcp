@@ -29,7 +29,7 @@ export function configFromEnv(env: Secrets): Config | null {
 }
 
 /** Constant-time string comparison (hashes first so length doesn't leak). */
-async function safeEqual(a: string, b: string): Promise<boolean> {
+export async function safeEqual(a: string, b: string): Promise<boolean> {
   const enc = new TextEncoder();
   const [ha, hb] = await Promise.all([
     crypto.subtle.digest("SHA-256", enc.encode(a)),
@@ -62,7 +62,15 @@ export async function handleRequest(
   if (!(await isAuthorized(request, config.authToken))) {
     return json({ error: "Unauthorized" }, 401, { "WWW-Authenticate": 'Bearer realm="brewfather-mcp"' });
   }
+  return handleMcp(request, config, fetchImpl);
+}
 
+/** Serve the MCP request with no auth check; the caller must already have authenticated it. */
+export async function handleMcp(
+  request: Request,
+  config: Config,
+  fetchImpl?: typeof fetch,
+): Promise<Response> {
   const client = new BrewfatherClient(
     { userId: config.brewfatherUserId, apiKey: config.brewfatherApiKey },
     fetchImpl,

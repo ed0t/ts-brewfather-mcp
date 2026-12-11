@@ -4,7 +4,10 @@
   "main": "src/worker.ts",
   "compatibility_date": "2025-06-01",
   "compatibility_flags": ["nodejs_compat"],
-  "workers_dev": true
+  "workers_dev": true,
+  // OAuth state (clients, grants, tokens) for the claude.ai connector. No id: `wrangler deploy`
+  // creates and attaches the KV namespace automatically on first deploy.
+  "kv_namespaces": [{ "binding": "OAUTH_KV" }]
   // Secrets (set with `wrangler secret put`, never committed):
   //   BREWFATHER_API_USER_ID, BREWFATHER_API_KEY, MCP_AUTH_TOKEN
 }
