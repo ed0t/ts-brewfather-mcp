@@ -1,8 +1,8 @@
 # ts-brewfather-mcp
 
-A TypeScript port of [ed0t/brewfather-mcp](https://github.com/ed0t/brewfather-mcp) (Python/FastMCP), an MCP server for the
-[Brewfather](https://brewfather.app) API. The tool names and behaviour follow the original, including `update_recipe`
-(PATCH `/v2/recipes/{id}`). Licensed Apache-2.0, like the original (see [LICENSE](LICENSE) and [NOTICE](NOTICE)).
+A TypeScript port of [mindsocket/brewfather-mcp](https://github.com/mindsocket/brewfather-mcp) (Python/FastMCP), an MCP server for the
+[Brewfather](https://brewfather.app) API. The tool names and behaviour follow that project (which itself began as a fork of
+[renanvieira/brewfather-mcp](https://github.com/renanvieira/brewfather-mcp)), including `update_recipe` (PATCH `/v2/recipes/{id}`). Licensed Apache-2.0, like the original (see [LICENSE](LICENSE) and [NOTICE](NOTICE)).
 
 One portable core, three ways to run it:
 
@@ -26,7 +26,7 @@ src/stdio.ts, src/node.ts, src/worker.ts   thin adapters
 - Inventory: list / detail / update for fermentables, hops, yeasts and misc items, plus `inventory_summary`
 - Prompt: `suggest_beer_styles`
 
-Differences from the Python version: detail tools return the raw API JSON instead of formatted text, `update_batch` takes an
+Differences from the original Python version: detail tools return the raw API JSON instead of formatted text, `update_batch` takes an
 `updates` object rather than one argument per field, `list_inventory_categories` is dropped, and the `brewfather-cli` command line is not ported
 (the MCP tools cover the same ground). `create_recipe` emits the essential recipe fields; Brewfather computes OG/IBU/etc. on import.
 
@@ -91,6 +91,12 @@ Claude Desktop via the `mcp-remote` bridge:
 ```
 The claude.ai web/mobile custom-connector UI only supports OAuth or no auth, so a static bearer token can't be used there.
 For that you'd need an OAuth layer (e.g. `@cloudflare/workers-oauth-provider`) or Cloudflare Access in front.
+
+## Credits
+
+This is a port of [mindsocket/brewfather-mcp](https://github.com/mindsocket/brewfather-mcp), Apache-2.0, itself derived from
+[renanvieira/brewfather-mcp](https://github.com/renanvieira/brewfather-mcp), Apache-2.0. Tool names, descriptions and behaviour come from those projects;
+the TypeScript code is a new implementation. Not affiliated with Brewfather.
 
 ## Development
 

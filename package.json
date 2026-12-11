@@ -31,5 +31,10 @@
   },
   "bin": {
     "ts-brewfather-mcp": "dist/stdio.js"
+  },
+  "description": "TypeScript port of mindsocket/brewfather-mcp: MCP server for the Brewfather API (stdio, Node HTTP, Cloudflare Workers)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ed0t/ts-brewfather-mcp.git"
   }
 }

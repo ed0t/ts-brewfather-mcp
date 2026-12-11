@@ -1,3 +1,9 @@
 ts-brewfather-mcp
-This project is a TypeScript port of brewfather-mcp (https://github.com/ed0t/brewfather-mcp),
-licensed under the Apache License, Version 2.0. Tool names, descriptions and behaviour are derived from that work.
+
+This project is a TypeScript port of brewfather-mcp by mindsocket
+(https://github.com/mindsocket/brewfather-mcp), licensed under the Apache License, Version 2.0.
+That project is in turn derived from renanvieira/brewfather-mcp
+(https://github.com/renanvieira/brewfather-mcp), also Apache-2.0.
+
+Tool names, descriptions and behaviour are derived from those works. Neither upstream repository
+ships a NOTICE file, so there are no further upstream notices to reproduce.
